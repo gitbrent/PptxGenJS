@@ -613,10 +613,10 @@ export function makeXmlCharts (rel: ISlideRelChart): string {
 			const valAxisId = options.secondaryValAxis ? AXIS_ID_VALUE_SECONDARY : AXIS_ID_VALUE_PRIMARY
 			const catAxisId = options.secondaryCatAxis ? AXIS_ID_CATEGORY_SECONDARY : AXIS_ID_CATEGORY_PRIMARY
 			usesSecondaryValAxis = usesSecondaryValAxis || options.secondaryValAxis
-			strXml += makeChartType(type.type, type.data, options, valAxisId, catAxisId, true)
+			strXml += makeChartType(type.type, type.data, options, valAxisId, catAxisId)
 		})
 	} else {
-		strXml += makeChartType(rel.opts._type, rel.data, rel.opts, AXIS_ID_VALUE_PRIMARY, AXIS_ID_CATEGORY_PRIMARY, false)
+		strXml += makeChartType(rel.opts._type, rel.data, rel.opts, AXIS_ID_VALUE_PRIMARY, AXIS_ID_CATEGORY_PRIMARY)
 	}
 
 	// B: Axes -----------------------------------------------------------
@@ -753,6 +753,27 @@ export function makeXmlCharts (rel: ISlideRelChart): string {
 	return strXml
 }
 
+// Office restricts label positions by chart type, even within a combination chart.
+// https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/e2b1697c-7adc-463d-9081-3daef72f656f
+function getDataLabelPosition (chartType: CHART_NAME, opts: IChartOptsLib): IChartOptsLib['dataLabelPosition'] {
+	const pos = opts.dataLabelPosition
+	if (!pos) return
+	switch (chartType) {
+		case CHART_TYPE.PIE:
+			return ['bestFit', 'ctr', 'inEnd', 'outEnd'].includes(pos) ? pos : undefined
+		case CHART_TYPE.BAR:
+			if (pos === 'outEnd') return opts.barGrouping === 'stacked' || opts.barGrouping === 'percentStacked' ? undefined : pos
+			return ['ctr', 'inBase', 'inEnd'].includes(pos) ? pos : undefined
+		case CHART_TYPE.BUBBLE:
+		case CHART_TYPE.BUBBLE3D:
+		case CHART_TYPE.LINE:
+		case CHART_TYPE.SCATTER:
+			return ['b', 'ctr', 'l', 'r', 't'].includes(pos) ? pos : undefined
+		default:
+			return undefined
+	}
+}
+
 /**
  * Create XML string for any given chart type
  * @param {CHART_NAME} chartType chart type name
@@ -760,14 +781,14 @@ export function makeXmlCharts (rel: ISlideRelChart): string {
  * @param {IChartOptsLib} opts chart options
  * @param {string} valAxisId chart val axis id
  * @param {string} catAxisId chart cat axis id
- * @param {boolean} isMultiTypeChart is this a mutli-type chart?
  * @example 'bubble' returns <c:bubbleChart></c>
  * @example '<c:lineChart>'
  * @return {string} XML chart
  */
-function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: IChartOptsLib, valAxisId: string, catAxisId: string, isMultiTypeChart: boolean): string {
+function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: IChartOptsLib, valAxisId: string, catAxisId: string): string {
 	// NOTE: "Chart Range" (as shown in "select Chart Area dialog") is calculated.
 	// ....: Ensure each X/Y Axis/Col has same row height (esp. applicable to XY Scatter where X can often be larger than Y's)
+	const dataLabelPosition = getDataLabelPosition(chartType, opts)
 	let colorIndex = -1 // Maintain the color index by region
 	let idxColLtr = 1
 	let optsChartData: IOptsChartData = null
@@ -885,7 +906,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 					strXml += `<a:solidFill>${createColorElement(opts.dataLabelColor || DEF_FONT_COLOR)}</a:solidFill>`
 					strXml += `<a:latin typeface="${opts.dataLabelFontFace || 'Arial'}"/>`
 					strXml += '</a:defRPr></a:pPr></a:p></c:txPr>'
-					if (opts.dataLabelPosition) strXml += `<c:dLblPos val="${opts.dataLabelPosition}"/>`
+					if (dataLabelPosition) strXml += `<c:dLblPos val="${dataLabelPosition}"/>`
 					strXml += '<c:showLegendKey val="0"/>'
 					strXml += `<c:showVal val="${opts.showValue ? '1' : '0'}"/>`
 					strXml += `<c:showCatName val="0"/><c:showSerName val="${opts.showSerName ? '1' : '0'}"/><c:showPercent val="0"/><c:showBubbleSize val="0"/>`
@@ -1006,7 +1027,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 				strXml += '        </a:defRPr>'
 				strXml += '      </a:pPr></a:p>'
 				strXml += '    </c:txPr>'
-				if (opts.dataLabelPosition) strXml += ' <c:dLblPos val="' + opts.dataLabelPosition + '"/>'
+				if (dataLabelPosition) strXml += ' <c:dLblPos val="' + dataLabelPosition + '"/>'
 				strXml += '    <c:showLegendKey val="0"/>'
 				strXml += '    <c:showVal val="' + (opts.showValue ? '1' : '0') + '"/>'
 				strXml += '    <c:showCatName val="0"/>'
@@ -1172,7 +1193,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 								strXml += '        </a:ln>'
 								strXml += '        <a:effectLst/>'
 								strXml += '    </c:spPr>'
-								if (opts.dataLabelPosition) strXml += ' <c:dLblPos val="' + opts.dataLabelPosition + '"/>'
+								if (dataLabelPosition) strXml += ' <c:dLblPos val="' + dataLabelPosition + '"/>'
 								strXml += '    <c:showLegendKey val="0"/>'
 								strXml += '    <c:showVal val="0"/>'
 								strXml += '    <c:showCatName val="0"/>'
@@ -1212,7 +1233,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 						strXml += '            <a:endParaRPr lang="en-US"/>'
 						strXml += '        </a:p>'
 						strXml += '    </c:txPr>'
-						if (opts.dataLabelPosition) strXml += ' <c:dLblPos val="' + opts.dataLabelPosition + '"/>'
+						if (dataLabelPosition) strXml += ' <c:dLblPos val="' + dataLabelPosition + '"/>'
 						strXml += '    <c:showLegendKey val="0"/>'
 						strXml += ` <c:showVal val="${opts.showLabel ? '1' : '0'}"/>`
 						strXml += ` <c:showCatName val="${opts.showLabel ? '1' : '0'}"/>`
@@ -1306,7 +1327,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 				strXml += '        </a:defRPr>'
 				strXml += '      </a:pPr></a:p>'
 				strXml += '    </c:txPr>'
-				if (opts.dataLabelPosition) strXml += ' <c:dLblPos val="' + opts.dataLabelPosition + '"/>'
+				if (dataLabelPosition) strXml += ' <c:dLblPos val="' + dataLabelPosition + '"/>'
 				strXml += '    <c:showLegendKey val="0"/>'
 				strXml += '    <c:showVal val="' + (opts.showValue ? '1' : '0') + '"/>'
 				strXml += '    <c:showCatName val="0"/>'
@@ -1451,7 +1472,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 				strXml += `<a:solidFill>${createColorElement(opts.dataLabelColor || DEF_FONT_COLOR)}</a:solidFill>`
 				strXml += `<a:latin typeface="${opts.dataLabelFontFace || 'Arial'}"/>`
 				strXml += '</a:defRPr></a:pPr></a:p></c:txPr>'
-				if (opts.dataLabelPosition) strXml += `<c:dLblPos val="${opts.dataLabelPosition}"/>`
+				if (dataLabelPosition) strXml += `<c:dLblPos val="${dataLabelPosition}"/>`
 				strXml += '<c:showLegendKey val="0"/>'
 				strXml += `<c:showVal val="${opts.showValue ? '1' : '0'}"/>`
 				strXml += `<c:showCatName val="0"/><c:showSerName val="${opts.showSerName ? '1' : '0'}"/><c:showPercent val="0"/><c:showBubbleSize val="0"/>`
@@ -1553,7 +1574,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 				strXml += '   </a:defRPr>'
 				strXml += '      </a:pPr></a:p>'
 				strXml += '    </c:txPr>'
-				if (chartType === CHART_TYPE.PIE && opts.dataLabelPosition) strXml += `<c:dLblPos val="${opts.dataLabelPosition}"/>`
+				if (chartType === CHART_TYPE.PIE && dataLabelPosition) strXml += `<c:dLblPos val="${dataLabelPosition}"/>`
 				strXml += '    <c:showLegendKey val="0"/>'
 				strXml += '    <c:showVal val="' + (opts.showValue ? '1' : '0') + '"/>'
 				strXml += '    <c:showCatName val="' + (opts.showLabel ? '1' : '0') + '"/>'
