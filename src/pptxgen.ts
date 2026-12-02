@@ -548,18 +548,9 @@ export default class PptxGenJS implements IPresentationProps {
 			this.createChartMediaRels(this.masterSlide, zip, arrChartPromises)
 
 			// E: Wait for Promises (if any) then generate the PPTX file
-			return await Promise.all(arrChartPromises).then(async () => {
-				if (props.outputType === 'STREAM') {
-					// A: stream file
-					return await zip.generateAsync({ type: 'nodebuffer', compression: props.compression ? 'DEFLATE' : 'STORE' })
-				} else if (props.outputType) {
-					// B: Node [fs]: Output type user option or default
-					return await zip.generateAsync({ type: props.outputType })
-				} else {
-					// C: Browser: Output blob as app/ms-pptx
-					return await zip.generateAsync({ type: 'blob', compression: props.compression ? 'DEFLATE' : 'STORE' })
-				}
-			})
+			await Promise.all(arrChartPromises)
+			const outputType = props.outputType === 'STREAM' ? 'nodebuffer' : props.outputType || 'blob'
+			return await zip.generateAsync({ type: outputType, compression: props.compression ? 'DEFLATE' : 'STORE' })
 		})
 	}
 
@@ -583,14 +574,8 @@ export default class PptxGenJS implements IPresentationProps {
 	 * @returns {Promise<string | ArrayBuffer | Blob | Buffer | Uint8Array>} file content in selected type
 	 */
 	async write(props?: WriteProps | WRITE_OUTPUT_TYPE): Promise<string | ArrayBuffer | Blob | Buffer | Uint8Array> {
-		// DEPRECATED: @deprecated v3.5.0 - outputType - [[remove in v4.0.0]]
-		const propsOutpType = typeof props === 'object' && props?.outputType ? props.outputType : props ? (props as WRITE_OUTPUT_TYPE) : null
-		const propsCompress = typeof props === 'object' && props?.compression ? props.compression : false
-
-		return await this.exportPresentation({
-			compression: propsCompress,
-			outputType: propsOutpType,
-		})
+		// A string is the legacy shorthand for the output type.
+		return await this.exportPresentation(typeof props === 'string' ? { outputType: props } : props ?? {})
 	}
 
 	/**
