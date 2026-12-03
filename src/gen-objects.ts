@@ -776,7 +776,7 @@ export function addTableDefinition(
 				const newCell: TableCell = {
 					_type: SLIDE_OBJECT_TYPES.tablecell,
 					text: '',
-					options: typeof cell === 'object' && cell.options ? cell.options : {},
+					options: typeof cell === 'object' ? { ...cell.options } : {},
 				}
 
 				// B:
@@ -784,10 +784,12 @@ export function addTableDefinition(
 				else if (cell.text) {
 					// Cell can contain complex text type, or string, or number
 					if (typeof cell.text === 'string' || typeof cell.text === 'number') newCell.text = cell.text.toString()
-					else if (cell.text) newCell.text = cell.text
-					// Capture options
-					if (cell.options && typeof cell.options === 'object') newCell.options = cell.options
+					else if (Array.isArray(cell.text)) {
+						// Each run inherits from this cell, even when callers reuse its options elsewhere.
+						newCell.text = cell.text.map(run => ({ ...run, options: run.options && { ...run.options } }))
+					} else newCell.text = cell.text
 				}
+				if (opt.lang && !newCell.options.lang) newCell.options.lang = opt.lang
 
 				// C: Set cell borders
 				newCell.options.border = newCell.options.border || opt.border || [{ type: 'none' }, { type: 'none' }, { type: 'none' }, { type: 'none' }]
@@ -1195,7 +1197,9 @@ function createHyperlinkRels(
 
 	textObjs.forEach((text: TextProps, idx: number) => {
 		// IMPORTANT: `options` are lost due to recursion/copy!
-		if (options && options[idx] && options[idx].hyperlink) text.options = { ...text.options, ...options[idx] }
+		if (options && options[idx] && options[idx].hyperlink) {
+			text.options = { ...text.options, ...options[idx], lang: text.options?.lang || options[idx].lang }
+		}
 
 		// NOTE: `text` can be an array of other `text` objects (table cell word-level formatting), continue parsing using recursion
 		if (Array.isArray(text)) {
