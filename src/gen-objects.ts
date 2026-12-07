@@ -165,7 +165,11 @@ export function addChartDefinition(target: PresSlide, type: CHART_NAME | IChartM
 		type.forEach(obj => {
 			tmpData = tmpData.concat(obj.data)
 		})
-		tmpOpt = data || opt
+		// NOTE: Prefer the explicit `options` arg: callers following the `addChart(type, data, options)` signature
+		// pass the series data array as `data`, and using it as the options object breaks chart generation
+		// (ex: `options.fill` resolves to `Array.prototype.fill`, which later crashes color handling - Issue #1448).
+		// The 2-arg demo form `addChart(chartTypes, opts)` still works as `opt` is undefined there.
+		tmpOpt = opt || data
 	} else {
 		tmpData = data
 		tmpOpt = opt
