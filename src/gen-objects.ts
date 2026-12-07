@@ -23,6 +23,7 @@ import {
 	SLIDE_OBJECT_TYPES,
 	TEXT_HALIGN,
 	TEXT_VALIGN,
+	resolveShapeName,
 } from './core-enums'
 import {
 	AddSlideProps,
@@ -671,7 +672,10 @@ export function addShapeDefinition(target: PresSlide, shapeName: SHAPE_NAME, opt
 	options.line = options.line || { type: 'none' }
 	const newObject: ISlideObject = {
 		_type: SLIDE_OBJECT_TYPES.text,
-		shape: shapeName || SHAPE_TYPE.RECTANGLE,
+		// Map human-readable aliases to valid OOXML presets (eg: "oval" -> "ellipse").
+		// Without this the raw string is written verbatim into `<a:prstGeom prst="...">`,
+		// which PowerPoint rejects (#1449, Defects 1 + 2).
+		shape: resolveShapeName(shapeName) || SHAPE_TYPE.RECTANGLE,
 		options,
 		text: null,
 	}
@@ -1000,7 +1004,7 @@ export function addTableDefinition(
 export function addTextDefinition(target: PresSlide, text: TextProps[], opts: TextPropsOptions, isPlaceholder: boolean): void {
 	const newObject: ISlideObject = {
 		_type: isPlaceholder ? SLIDE_OBJECT_TYPES.placeholder : SLIDE_OBJECT_TYPES.text,
-		shape: (opts?.shape) || SHAPE_TYPE.RECTANGLE,
+		shape: resolveShapeName(opts?.shape) || SHAPE_TYPE.RECTANGLE, // (same alias mapping as addShape, #1449)
 		text: !text || text.length === 0 ? [{ text: '', options: null }] : text,
 		options: opts || {},
 	}

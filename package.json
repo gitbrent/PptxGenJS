@@ -22,6 +22,7 @@
 	"types": "types",
 	"scripts": {
 		"build": "rollup -c --bundleConfigAsCjs",
+		"test": "node test/shape-preset-aliases.test.mjs",
 		"start": "gulp",
 		"ship": "gulp ship",
 		"defs": "gulp reactTestDefs",

@@ -513,6 +513,32 @@ export enum SHAPE_TYPE {
 	VERTICAL_SCROLL = 'verticalScroll',
 	WAVE = 'wave',
 }
+
+/**
+ * Human-readable aliases for shape preset names that are commonly passed to
+ * `addShape()` (or `addText({ shape })`) as strings but are NOT valid OOXML
+ * `ST_ShapeType` preset values. Passed through unmapped, they are written
+ * verbatim into `<a:prstGeom prst="...">`, which PowerPoint rejects with an
+ * "unreadable content was removed" repair dialog (LibreOffice silently
+ * tolerates them). See: https://github.com/gitbrent/PptxGenJS/issues/1449
+ * (Defects 1 + 2). Each alias maps to the valid OOXML preset — the same value
+ * the `SHAPE_TYPE` enum already exposes (eg: `SHAPE_TYPE.OVAL === 'ellipse'`).
+ */
+export const SHAPE_NAME_ALIASES: Record<string, SHAPE_TYPE> = {
+	oval: SHAPE_TYPE.OVAL, // 'ellipse'
+	roundedRectangle: SHAPE_TYPE.ROUNDED_RECTANGLE, // 'roundRect'
+	star: SHAPE_TYPE.STAR_5_POINT, // 'star5'
+}
+
+/**
+ * Map a caller-supplied shape name to a valid OOXML preset geometry value.
+ * Known human-readable aliases (see `SHAPE_NAME_ALIASES`) are translated;
+ * anything else (valid presets, enum values) passes through unchanged.
+ */
+export function resolveShapeName(shapeName: SHAPE_NAME): SHAPE_NAME {
+	return (SHAPE_NAME_ALIASES[shapeName as string] as SHAPE_NAME) || shapeName
+}
+
 export type SHAPE_NAME =
 	| 'accentBorderCallout1'
 	| 'accentBorderCallout2'
@@ -640,6 +666,7 @@ export type SHAPE_NAME =
 	| 'nonIsoscelesTrapezoid'
 	| 'notchedRightArrow'
 	| 'octagon'
+	| 'oval' // alias for 'ellipse' (see SHAPE_NAME_ALIASES)
 	| 'parallelogram'
 	| 'pentagon'
 	| 'pie'
@@ -660,6 +687,7 @@ export type SHAPE_NAME =
 	| 'round2DiagRect'
 	| 'round2SameRect'
 	| 'roundRect'
+	| 'roundedRectangle' // alias for 'roundRect' (see SHAPE_NAME_ALIASES)
 	| 'rtTriangle'
 	| 'smileyFace'
 	| 'snip1Rect'
@@ -667,6 +695,7 @@ export type SHAPE_NAME =
 	| 'snip2SameRect'
 	| 'snipRoundRect'
 	| 'squareTabs'
+	| 'star' // alias for 'star5' (see SHAPE_NAME_ALIASES)
 	| 'star10'
 	| 'star12'
 	| 'star16'
