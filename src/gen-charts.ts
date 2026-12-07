@@ -205,7 +205,7 @@ export async function createExcelWorksheet (chartObject: ISlideRelChart, zip: JS
 					if (idx === 0) {
 						strTableXml += `<tableColumn id="${idx + 1}" name="X-Values"/>`
 					} else {
-						strTableXml += `<tableColumn id="${idx + idxColLtr}" name="${obj.name}"/>`
+						strTableXml += `<tableColumn id="${idx + idxColLtr}" name="${encodeXmlEntities(obj.name)}"/>`
 						idxColLtr++
 						strTableXml += `<tableColumn id="${idx + idxColLtr}" name="Size${idx}"/>`
 					}
