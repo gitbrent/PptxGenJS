@@ -63,7 +63,10 @@ export function getUuid (uuidFormat: string): string {
 export function encodeXmlEntities (xml: string): string {
 	// NOTE: Dont use short-circuit eval here as value c/b "0" (zero) etc.!
 	if (typeof xml === 'undefined' || xml == null) return ''
-	return xml.toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+	// Strip chars XML 1.0 forbids (XML 1.0 Sec 2.2): C0 controls except tab/LF/CR, U+FFFE/U+FFFF,
+	// unpaired surrogates. Char refs cannot help (xmllint rejects e.g. &#11;), so remove them.
+	// Valid chars incl. emoji (surrogate pairs), U+FFFD and private-use are kept.
+	return xml.toString().replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 }
 
 /**
