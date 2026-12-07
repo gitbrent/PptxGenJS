@@ -472,6 +472,30 @@ export interface ThemeProps {
 	 * @default 'Calibri'
 	 */
 	bodyFontFace?: string
+	/**
+	 * Headings East Asian font face name (theme `<a:ea>` in `<a:majorFont>`)
+	 * @example 'BIZ UDPGothic'
+	 * @default '' (empty, as today)
+	 */
+	headFontFaceEA?: string
+	/**
+	 * Body East Asian font face name (theme `<a:ea>` in `<a:minorFont>`)
+	 * @example 'BIZ UDPGothic'
+	 * @default '' (empty, as today)
+	 */
+	bodyFontFaceEA?: string
+	/**
+	 * Headings complex-script font face name (theme `<a:cs>` in `<a:majorFont>`)
+	 * @example 'Arial'
+	 * @default '' (empty, as today)
+	 */
+	headFontFaceCS?: string
+	/**
+	 * Body complex-script font face name (theme `<a:cs>` in `<a:minorFont>`)
+	 * @example 'Arial'
+	 * @default '' (empty, as today)
+	 */
+	bodyFontFaceCS?: string
 }
 
 // image / media ==================================================================================
