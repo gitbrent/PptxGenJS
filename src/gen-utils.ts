@@ -134,7 +134,11 @@ export function rgbToHex (r: number, g: number, b: number): string {
  * @returns {string} XML string
  */
 export function createColorElement (colorStr: string | SCHEME_COLORS, innerElements?: string): string {
-	let colorVal = (colorStr || '').replace('#', '')
+	// NOTE: `colorStr` should always be a hex string or scheme color, but a whole fill/border object
+	// (or any other non-string, ex: `Array.prototype.fill` - Issue #1448) can reach here - never throw:
+	// extract `.color` from an object, otherwise fall through to the default color + warning below.
+	const rawColor = typeof colorStr === 'string' ? colorStr : (colorStr as unknown as { color?: unknown })?.color
+	let colorVal = (typeof rawColor === 'string' ? rawColor : '').replace('#', '')
 
 	if (
 		!REGEX_HEX_COLOR.test(colorVal) &&
