@@ -717,8 +717,8 @@ export function makeXmlCharts (rel: ISlideRelChart): string {
 				strXml += '    <a:pPr>'
 				strXml += rel.opts.legendFontSize ? `<a:defRPr sz="${Math.round(Number(rel.opts.legendFontSize) * 100)}">` : '<a:defRPr>'
 				if (rel.opts.legendColor) strXml += genXmlColorSelection(rel.opts.legendColor)
-				if (rel.opts.legendFontFace) strXml += '<a:latin typeface="' + rel.opts.legendFontFace + '"/>'
-				if (rel.opts.legendFontFace) strXml += '<a:cs    typeface="' + rel.opts.legendFontFace + '"/>'
+				if (rel.opts.legendFontFace) strXml += '<a:latin typeface="' + encodeXmlEntities(rel.opts.legendFontFace) + '"/>'
+				if (rel.opts.legendFontFace) strXml += '<a:cs    typeface="' + encodeXmlEntities(rel.opts.legendFontFace) + '"/>'
 				strXml += '      </a:defRPr>'
 				strXml += '    </a:pPr>'
 				strXml += '    <a:endParaRPr lang="en-US"/>'
@@ -883,7 +883,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 						(opts.dataLabelFontSize || DEF_FONT_SIZE) * 100
 					)}" u="none">`
 					strXml += `<a:solidFill>${createColorElement(opts.dataLabelColor || DEF_FONT_COLOR)}</a:solidFill>`
-					strXml += `<a:latin typeface="${opts.dataLabelFontFace || 'Arial'}"/>`
+					strXml += `<a:latin typeface="${encodeXmlEntities(opts.dataLabelFontFace || 'Arial')}"/>`
 					strXml += '</a:defRPr></a:pPr></a:p></c:txPr>'
 					if (opts.dataLabelPosition) strXml += `<c:dLblPos val="${opts.dataLabelPosition}"/>`
 					strXml += '<c:showLegendKey val="0"/>'
@@ -1002,7 +1002,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 				strXml += '      <a:p><a:pPr>'
 				strXml += `        <a:defRPr b="${opts.dataLabelFontBold ? 1 : 0}" i="${opts.dataLabelFontItalic ? 1 : 0}" strike="noStrike" sz="${Math.round((opts.dataLabelFontSize || DEF_FONT_SIZE) * 100)}" u="none">`
 				strXml += '          <a:solidFill>' + createColorElement(opts.dataLabelColor || DEF_FONT_COLOR) + '</a:solidFill>'
-				strXml += '          <a:latin typeface="' + (opts.dataLabelFontFace || 'Arial') + '"/>'
+				strXml += '          <a:latin typeface="' + encodeXmlEntities(opts.dataLabelFontFace || 'Arial') + '"/>'
 				strXml += '        </a:defRPr>'
 				strXml += '      </a:pPr></a:p>'
 				strXml += '    </c:txPr>'
@@ -1127,7 +1127,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 								strXml += '                    <a:defRPr/>'
 								strXml += '                </a:pPr>'
 								strXml += '              <a:r>'
-								strXml += '                    <a:rPr lang="' + (opts.lang || 'en-US') + '" dirty="0"/>'
+								strXml += '                    <a:rPr lang="' + encodeXmlEntities(opts.lang || 'en-US') + '" dirty="0"/>'
 								strXml += '                    <a:t>' + encodeXmlEntities(label) + '</a:t>'
 								strXml += '              </a:r>'
 								// Apply XY values at end of custom label
@@ -1135,32 +1135,32 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 								// This allows for selective labelling where required
 								if (opts.dataLabelFormatScatter === 'customXY' && !/^ *$/.test(label)) {
 									strXml += '              <a:r>'
-									strXml += '                  <a:rPr lang="' + (opts.lang || 'en-US') + '" baseline="0" dirty="0"/>'
+									strXml += '                  <a:rPr lang="' + encodeXmlEntities(opts.lang || 'en-US') + '" baseline="0" dirty="0"/>'
 									strXml += '                  <a:t> (</a:t>'
 									strXml += '              </a:r>'
 									strXml += '              <a:fld id="{' + getUuid('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx') + '}" type="XVALUE">'
-									strXml += '                  <a:rPr lang="' + (opts.lang || 'en-US') + '" baseline="0"/>'
+									strXml += '                  <a:rPr lang="' + encodeXmlEntities(opts.lang || 'en-US') + '" baseline="0"/>'
 									strXml += '                  <a:pPr>'
 									strXml += '                      <a:defRPr/>'
 									strXml += '                  </a:pPr>'
 									strXml += '                  <a:t>[' + encodeXmlEntities(obj.name) + '</a:t>'
 									strXml += '              </a:fld>'
 									strXml += '              <a:r>'
-									strXml += '                  <a:rPr lang="' + (opts.lang || 'en-US') + '" baseline="0" dirty="0"/>'
+									strXml += '                  <a:rPr lang="' + encodeXmlEntities(opts.lang || 'en-US') + '" baseline="0" dirty="0"/>'
 									strXml += '                  <a:t>, </a:t>'
 									strXml += '              </a:r>'
 									strXml += '              <a:fld id="{' + getUuid('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx') + '}" type="YVALUE">'
-									strXml += '                  <a:rPr lang="' + (opts.lang || 'en-US') + '" baseline="0"/>'
+									strXml += '                  <a:rPr lang="' + encodeXmlEntities(opts.lang || 'en-US') + '" baseline="0"/>'
 									strXml += '                  <a:pPr>'
 									strXml += '                      <a:defRPr/>'
 									strXml += '                  </a:pPr>'
 									strXml += '                  <a:t>[' + encodeXmlEntities(obj.name) + ']</a:t>'
 									strXml += '              </a:fld>'
 									strXml += '              <a:r>'
-									strXml += '                  <a:rPr lang="' + (opts.lang || 'en-US') + '" baseline="0" dirty="0"/>'
+									strXml += '                  <a:rPr lang="' + encodeXmlEntities(opts.lang || 'en-US') + '" baseline="0" dirty="0"/>'
 									strXml += '                  <a:t>)</a:t>'
 									strXml += '              </a:r>'
-									strXml += '              <a:endParaRPr lang="' + (opts.lang || 'en-US') + '" dirty="0"/>'
+									strXml += '              <a:endParaRPr lang="' + encodeXmlEntities(opts.lang || 'en-US') + '" dirty="0"/>'
 								}
 								strXml += '            </a:p>'
 								strXml += '      </c:rich>'
@@ -1302,7 +1302,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 				strXml += '      <a:p><a:pPr>'
 				strXml += `        <a:defRPr b="${opts.dataLabelFontBold ? '1' : '0'}" i="${opts.dataLabelFontItalic ? '1' : '0'}" strike="noStrike" sz="${Math.round((opts.dataLabelFontSize || DEF_FONT_SIZE) * 100)}" u="none">`
 				strXml += '          <a:solidFill>' + createColorElement(opts.dataLabelColor || DEF_FONT_COLOR) + '</a:solidFill>'
-				strXml += '          <a:latin typeface="' + (opts.dataLabelFontFace || 'Arial') + '"/>'
+				strXml += '          <a:latin typeface="' + encodeXmlEntities(opts.dataLabelFontFace || 'Arial') + '"/>'
 				strXml += '        </a:defRPr>'
 				strXml += '      </a:pPr></a:p>'
 				strXml += '    </c:txPr>'
@@ -1449,7 +1449,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 					Math.round(opts.dataLabelFontSize || DEF_FONT_SIZE) * 100
 				)}" u="none">`
 				strXml += `<a:solidFill>${createColorElement(opts.dataLabelColor || DEF_FONT_COLOR)}</a:solidFill>`
-				strXml += `<a:latin typeface="${opts.dataLabelFontFace || 'Arial'}"/>`
+				strXml += `<a:latin typeface="${encodeXmlEntities(opts.dataLabelFontFace || 'Arial')}"/>`
 				strXml += '</a:defRPr></a:pPr></a:p></c:txPr>'
 				if (opts.dataLabelPosition) strXml += `<c:dLblPos val="${opts.dataLabelPosition}"/>`
 				strXml += '<c:showLegendKey val="0"/>'
@@ -1549,7 +1549,7 @@ function makeChartType (chartType: CHART_NAME, data: IOptsChartData[], opts: ICh
 				strXml += `   <a:defRPr sz="${Math.round((opts.dataLabelFontSize || DEF_FONT_SIZE) * 100)}" b="${opts.dataLabelFontBold ? 1 : 0}" i="${opts.dataLabelFontItalic ? 1 : 0
 				}" u="none" strike="noStrike">`
 				strXml += '    <a:solidFill>' + createColorElement(opts.dataLabelColor || DEF_FONT_COLOR) + '</a:solidFill>'
-				strXml += `    <a:latin typeface="${opts.dataLabelFontFace || 'Arial'}"/>`
+				strXml += `    <a:latin typeface="${encodeXmlEntities(opts.dataLabelFontFace || 'Arial')}"/>`
 				strXml += '   </a:defRPr>'
 				strXml += '      </a:pPr></a:p>'
 				strXml += '    </c:txPr>'
@@ -1696,10 +1696,10 @@ function makeCatAxis (opts: IChartOptsLib, axisId: string, valAxisId: string): s
 	strXml += '    <a:pPr>'
 	strXml += `      <a:defRPr sz="${Math.round((opts.catAxisLabelFontSize || DEF_FONT_SIZE) * 100)}" b="${opts.catAxisLabelFontBold ? 1 : 0}" i="${opts.catAxisLabelFontItalic ? 1 : 0}" u="none" strike="noStrike">`
 	strXml += '      <a:solidFill>' + createColorElement(opts.catAxisLabelColor || DEF_FONT_COLOR) + '</a:solidFill>'
-	strXml += '      <a:latin typeface="' + (opts.catAxisLabelFontFace || 'Arial') + '"/>'
+	strXml += '      <a:latin typeface="' + encodeXmlEntities(opts.catAxisLabelFontFace || 'Arial') + '"/>'
 	strXml += '   </a:defRPr>'
 	strXml += '  </a:pPr>'
-	strXml += '  <a:endParaRPr lang="' + (opts.lang || 'en-US') + '"/>'
+	strXml += '  <a:endParaRPr lang="' + encodeXmlEntities(opts.lang || 'en-US') + '"/>'
 	strXml += '  </a:p>'
 	strXml += ' </c:txPr>'
 	strXml += ' <c:crossAx val="' + valAxisId + '"/>'
@@ -1796,10 +1796,10 @@ function makeValAxis (opts: IChartOptsLib, valAxisId: string): string {
 	strXml += '    <a:pPr>'
 	strXml += `      <a:defRPr sz="${Math.round((opts.valAxisLabelFontSize || DEF_FONT_SIZE) * 100)}" b="${opts.valAxisLabelFontBold ? 1 : 0}" i="${opts.valAxisLabelFontItalic ? 1 : 0}" u="none" strike="noStrike">`
 	strXml += '        <a:solidFill>' + createColorElement(opts.valAxisLabelColor || DEF_FONT_COLOR) + '</a:solidFill>'
-	strXml += '        <a:latin typeface="' + (opts.valAxisLabelFontFace || 'Arial') + '"/>'
+	strXml += '        <a:latin typeface="' + encodeXmlEntities(opts.valAxisLabelFontFace || 'Arial') + '"/>'
 	strXml += '      </a:defRPr>'
 	strXml += '    </a:pPr>'
-	strXml += '  <a:endParaRPr lang="' + (opts.lang || 'en-US') + '"/>'
+	strXml += '  <a:endParaRPr lang="' + encodeXmlEntities(opts.lang || 'en-US') + '"/>'
 	strXml += '  </a:p>'
 	strXml += ' </c:txPr>'
 	strXml += ' <c:crossAx val="' + crossAxId + '"/>'
@@ -1869,10 +1869,10 @@ function makeSerAxis (opts: IChartOptsLib, axisId: string, valAxisId: string): s
 	strXml += '    <a:pPr>'
 	strXml += `    <a:defRPr sz="${Math.round((opts.serAxisLabelFontSize || DEF_FONT_SIZE) * 100)}" b="${opts.serAxisLabelFontBold ? '1' : '0'}" i="${opts.serAxisLabelFontItalic ? '1' : '0'}" u="none" strike="noStrike">`
 	strXml += `      <a:solidFill>${createColorElement(opts.serAxisLabelColor || DEF_FONT_COLOR)}</a:solidFill>`
-	strXml += `      <a:latin typeface="${opts.serAxisLabelFontFace || 'Arial'}"/>`
+	strXml += `      <a:latin typeface="${encodeXmlEntities(opts.serAxisLabelFontFace || 'Arial')}"/>`
 	strXml += '   </a:defRPr>'
 	strXml += '  </a:pPr>'
-	strXml += '  <a:endParaRPr lang="' + (opts.lang || 'en-US') + '"/>'
+	strXml += '  <a:endParaRPr lang="' + encodeXmlEntities(opts.lang || 'en-US') + '"/>'
 	strXml += '  </a:p>'
 	strXml += ' </c:txPr>'
 	strXml += ' <c:crossAx val="' + valAxisId + '"/>'
@@ -1935,13 +1935,13 @@ function genXmlTitle (opts: IChartPropsTitle, chartX?: number, chartY?: number):
             ${align}
             <a:defRPr ${sizeAttr} b="${titleBold}" i="0" u="none" strike="noStrike">
               <a:solidFill>${createColorElement(opts.color || DEF_FONT_COLOR)}</a:solidFill>
-              <a:latin typeface="${opts.fontFace || 'Arial'}"/>
+              <a:latin typeface="${encodeXmlEntities(opts.fontFace || 'Arial')}"/>
             </a:defRPr>
           </a:pPr>
           <a:r>
             <a:rPr ${sizeAttr} b="${titleBold}" i="0" u="none" strike="noStrike">
               <a:solidFill>${createColorElement(opts.color || DEF_FONT_COLOR)}</a:solidFill>
-              <a:latin typeface="${opts.fontFace || 'Arial'}"/>
+              <a:latin typeface="${encodeXmlEntities(opts.fontFace || 'Arial')}"/>
             </a:rPr>
             <a:t>${encodeXmlEntities(opts.title) || ''}</a:t>
           </a:r>
