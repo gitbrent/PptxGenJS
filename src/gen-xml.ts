@@ -179,7 +179,7 @@ function slideObjectToXml (slide: PresSlide | SlideLayout): string {
 					'</p:nvGraphicFramePr>'
 				strXml += `<p:xfrm><a:off x="${x || (x === 0 ? 0 : EMU)}" y="${y || (y === 0 ? 0 : EMU)}"/><a:ext cx="${cx || (cx === 0 ? 0 : EMU)}" cy="${cy || EMU
 				}"/></p:xfrm>`
-				strXml += '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr/>'
+				strXml += `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr${objTabOpts.rtlMode ? ' rtl="1"' : ''}/>`
 				// + '        <a:tblPr bandRow="1"/>';
 				// TODO: Support banded rows, first/last row, etc.
 				// NOTE: Banding, etc. only shows when using a table style! (or set alt row color if banding)
@@ -299,8 +299,8 @@ function slideObjectToXml (slide: PresSlide | SlideLayout): string {
 
 						// B: Inherit some options from table when cell options dont exist
 						// @see: http://officeopenxml.com/drwTableCellProperties-alignment.php
-						;['align', 'bold', 'border', 'color', 'fill', 'fontFace', 'fontSize', 'margin', 'textDirection', 'underline', 'valign'].forEach(name => {
-							if (objTabOpts[name] && !cellOpts[name] && cellOpts[name] !== 0) cellOpts[name] = objTabOpts[name]
+						;['align', 'bold', 'border', 'color', 'fill', 'fontFace', 'fontSize', 'lang', 'margin', 'rtlMode', 'textDirection', 'underline', 'valign'].forEach(name => {
+							if (objTabOpts[name] && !cellOpts[name] && cellOpts[name] !== 0 && cellOpts[name] !== false) cellOpts[name] = objTabOpts[name]
 						})
 
 						const cellValign = cellOpts.valign
@@ -1282,6 +1282,7 @@ export function genXmlTextBody (slideObj: ISlideObject | TableCell): string {
 			textObj.options.indentLevel = textObj.options.indentLevel || opts.indentLevel
 			textObj.options.paraSpaceBefore = textObj.options.paraSpaceBefore || opts.paraSpaceBefore
 			textObj.options.paraSpaceAfter = textObj.options.paraSpaceAfter || opts.paraSpaceAfter
+			textObj.options.rtlMode = textObj.options.rtlMode ?? opts.rtlMode
 			paragraphPropXml = genXmlParagraphProperties(textObj, false)
 
 			strSlideXml += paragraphPropXml.replace('<a:pPr></a:pPr>', '') // IMPORTANT: Empty "pPr" blocks will generate needs-repair/corrupt msg
@@ -1292,7 +1293,7 @@ export function genXmlTextBody (slideObj: ISlideObject | TableCell): string {
 			Object.entries(opts).filter(([key]) => !(textObj.options.hyperlink && key === 'color')).forEach(([key, val]) => {
 				// if (textObj.options.hyperlink && key === 'color') null
 				// NOTE: This loop will pick up unecessary keys (`x`, etc.), but it doesnt hurt anything
-				if (key !== 'bullet' && !textObj.options[key]) textObj.options[key] = val
+				if (key !== 'bullet' && !textObj.options[key] && textObj.options[key] !== false) textObj.options[key] = val
 			})
 
 			// D: Add formatted textrun

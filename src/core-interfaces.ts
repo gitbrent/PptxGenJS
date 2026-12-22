@@ -381,6 +381,11 @@ export interface TextBaseProps {
 	 */
 	lang?: string
 	/**
+	 * Whether to enable right-to-left mode
+	 * @default false
+	 */
+	rtlMode?: boolean
+	/**
 	 * Add a soft line-break (shift+enter) before line text content
 	 * @default false
 	 * @since v3.5.0
