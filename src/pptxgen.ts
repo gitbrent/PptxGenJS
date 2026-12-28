@@ -381,18 +381,14 @@ export default class PptxGenJS implements IPresentationProps {
 
 	/**
 	 * Provides an API for `addTableDefinition` to create slides as needed for auto-paging
-	 * @param {AddSlideProps} options - slide masterName and/or sectionTitle
+	 * @param {PresSlide} source - slide on which the table was added
+	 * @param {AddSlideProps} options - slide options for the new page
 	 * @return {PresSlide} new Slide
 	 */
-	private readonly addNewSlide = (options?: AddSlideProps): PresSlide => {
-		// Continue using sections if the first slide using auto-paging has a Section
-		const sectAlreadyInUse =
-			this.sections.length > 0 &&
-			this.sections[this.sections.length - 1]._slides.filter(slide => slide._slideNum === this.slides[this.slides.length - 1]._slideNum).length > 0
-
-		options.sectionTitle = sectAlreadyInUse ? this.sections[this.sections.length - 1].title : null
-
-		return this.addSlide(options)
+	private readonly addNewSlide = (source: PresSlide, options?: AddSlideProps): PresSlide => {
+		// Sections can be defined in advance, so the table need not be in the last section.
+		const section = this.sections.find(sect => sect._slides.includes(source))
+		return this.addSlide({ ...options, sectionTitle: section?.title })
 	}
 
 	/**
@@ -674,7 +670,7 @@ export default class PptxGenJS implements IPresentationProps {
 		}
 
 		const newSlide = new Slide({
-			addSlide: this.addNewSlide,
+			addSlide: slideOptions => this.addNewSlide(newSlide, slideOptions),
 			getSlide: this.getSlide,
 			presLayout: this.presLayout,
 			setSlideNum: this.setSlideNumber,
