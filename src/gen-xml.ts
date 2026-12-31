@@ -596,7 +596,11 @@ function slideObjectToXml (slide: PresSlide | SlideLayout): string {
 					const boxX = getSmartParseNumber(sizing.x || 0, 'X', slide._presLayout)
 					const boxY = getSmartParseNumber(sizing.y || 0, 'Y', slide._presLayout)
 
-					strSlideXml += ImageSizingXml[sizing.type]({ w: imgWidth, h: imgHeight }, { w: boxW, h: boxH, x: boxX, y: boxY })
+					// NOTE: `contain` and `cover` only need the ratio of the image: use w/h as given, as values above and below 100 are not converted the same way (EMU/inches)
+					const { w: optW, h: optH } = slideItemObj.options
+					const imgSize = sizing.type !== 'crop' && Number(optW) > 0 && Number(optH) > 0 ? { w: Number(optW), h: Number(optH) } : { w: imgWidth, h: imgHeight }
+
+					strSlideXml += ImageSizingXml[sizing.type](imgSize, { w: boxW, h: boxH, x: boxX, y: boxY })
 					imgWidth = boxW
 					imgHeight = boxH
 				} else {
