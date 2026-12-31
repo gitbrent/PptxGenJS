@@ -74,7 +74,19 @@ export function encodeSlideMediaRels(layout: PresSlide | SlideLayout): Array<Pro
 					// ────────────  NODE HTTP(S)  ────────────
 					if (isNode && https && rel.path.startsWith('http')) {
 						return await new Promise<string>((resolve, reject) => {
+							const onError = (reason: string): void => {
+								rel.data = IMG_BROKEN
+								candidateRels
+									.filter(dupe => dupe.isDuplicate && dupe.path === rel.path)
+									.forEach(dupe => (dupe.data = rel.data))
+								reject(new Error(`ERROR! Unable to load image (https.get): ${rel.path} (${reason})`))
+							}
 							https.get(rel.path, res => {
+								if (res.statusCode < 200 || res.statusCode >= 300) {
+									res.resume() // discard the body (ex: an HTML error page)
+									onError(`HTTP status ${res.statusCode}`)
+									return
+								}
 								let raw = ''
 								res.setEncoding('binary') // IMPORTANT: Only binary encoding works
 								res.on('data', chunk => (raw += chunk))
@@ -85,14 +97,8 @@ export function encodeSlideMediaRels(layout: PresSlide | SlideLayout): Array<Pro
 										.forEach(dupe => (dupe.data = rel.data))
 									resolve('done')
 								})
-								res.on('error', () => {
-									rel.data = IMG_BROKEN
-									candidateRels
-										.filter(dupe => dupe.isDuplicate && dupe.path === rel.path)
-										.forEach(dupe => (dupe.data = rel.data))
-									reject(new Error(`ERROR! Unable to load image (https.get): ${rel.path}`))
-								})
-							})
+								res.on('error', ex => onError(ex.message))
+							}).on('error', ex => onError(ex.message)) // NOTE: unhandled, this one (DNS, connection refused, etc.) stops the Node process
 						})
 					}
 
