@@ -69,7 +69,7 @@ export function createSlideMaster(props: SlideMasterProps, target: SlideLayout):
 			const key = Object.keys(object)[0]
 			const tgt = target as PresSlide
 			if (MASTER_OBJECTS[key] && key === 'chart') addChartDefinition(tgt, object[key].type, object[key].data, object[key].opts)
-			else if (MASTER_OBJECTS[key] && key === 'image') addImageDefinition(tgt, object[key])
+			else if (MASTER_OBJECTS[key] && key === 'image') addImageDefinition(tgt, object[key], true)
 			else if (MASTER_OBJECTS[key] && key === 'line') addShapeDefinition(tgt, SHAPE_TYPE.LINE, object[key])
 			else if (MASTER_OBJECTS[key] && key === 'rect') addShapeDefinition(tgt, SHAPE_TYPE.RECTANGLE, object[key])
 			else if (MASTER_OBJECTS[key] && key === 'text') addTextDefinition(tgt, [{ text: object[key].text }], object[key].options, false)
@@ -376,13 +376,13 @@ export function addChartDefinition(target: PresSlide, type: CHART_NAME | IChartM
 
 /**
  * Adds an image object to a slide definition.
- * This method can be called with only two args (opt, target) - this is supposed to be the only way in future.
+ * @param {PresSlide} `target` - slide or layout receiving the image
  * @param {ImageProps} `opt` - object containing `path`/`data`, `x`, `y`, etc.
- * @param {PresSlide} `target` - slide that the image should be added to (if not specified as the 2nd arg)
+ * @param {boolean} `isLayout` - use separate media names because layout and slide numbers can overlap
  * @note: Remote images (eg: "http://whatev.com/blah"/from web and/or remote server arent supported yet - we'd need to create an <img>, load it, then send to canvas
  * @see: https://stackoverflow.com/questions/164181/how-to-fetch-a-remote-image-to-display-in-a-canvas)
  */
-export function addImageDefinition(target: PresSlide, opt: ImageProps): void {
+export function addImageDefinition(target: PresSlide, opt: ImageProps, isLayout = false): void {
 	const newObject: ISlideObject = {
 		_type: null,
 		text: null,
@@ -462,6 +462,7 @@ export function addImageDefinition(target: PresSlide, opt: ImageProps): void {
 	}
 
 	// STEP 4: Add this image to this Slide Rels (rId/rels count spans all slides! Count all images to get next rId)
+	const imageBase = `../media/${isLayout ? 'layout-image' : 'image'}-${target._slideNum}`
 	if (strImgExtn === 'svg') {
 		// SVG files consume *TWO* rId's: (a png version and the svg image)
 		// <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/>
@@ -472,7 +473,7 @@ export function addImageDefinition(target: PresSlide, opt: ImageProps): void {
 			extn: 'png',
 			data: strImageData || '',
 			rId: imageRelId,
-			Target: `../media/image-${target._slideNum}-${target._relsMedia.length + 1}.png`,
+			Target: `${imageBase}-${target._relsMedia.length + 1}.png`,
 			isSvgPng: true,
 			svgSize: { w: getSmartParseNumber(newObject.options.w, 'X', target._presLayout), h: getSmartParseNumber(newObject.options.h, 'Y', target._presLayout) },
 		})
@@ -483,7 +484,7 @@ export function addImageDefinition(target: PresSlide, opt: ImageProps): void {
 			extn: strImgExtn,
 			data: strImageData || '',
 			rId: imageRelId + 1,
-			Target: `../media/image-${target._slideNum}-${target._relsMedia.length + 1}.${strImgExtn}`,
+			Target: `${imageBase}-${target._relsMedia.length + 1}.${strImgExtn}`,
 		})
 		newObject.imageRid = imageRelId + 1
 	} else {
@@ -497,7 +498,7 @@ export function addImageDefinition(target: PresSlide, opt: ImageProps): void {
 			data: strImageData || '',
 			rId: imageRelId,
 			isDuplicate: !!(dupeItem?.Target),
-			Target: dupeItem?.Target ? dupeItem.Target : `../media/image-${target._slideNum}-${target._relsMedia.length + 1}.${strImgExtn}`,
+			Target: dupeItem?.Target ? dupeItem.Target : `${imageBase}-${target._relsMedia.length + 1}.${strImgExtn}`,
 		})
 		newObject.imageRid = imageRelId
 	}
