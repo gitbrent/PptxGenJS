@@ -381,6 +381,14 @@ export interface TextBaseProps {
 	 */
 	lang?: string
 	/**
+	 * Whether to enable right-to-left mode
+	 * - aligns to the right unless `align` is set
+	 * - mixed text (ex: Hebrew and English) is split into runs by direction, so digits and punctuation stay in place
+	 * - `lang` sets the language of the RTL text (default: `he-IL` or `ar-SA`, by script)
+	 * @default false
+	 */
+	rtlMode?: boolean
+	/**
 	 * Add a soft line-break (shift+enter) before line text content
 	 * @default false
 	 * @since v3.5.0
@@ -1077,6 +1085,9 @@ export interface TextPropsOptions extends PositionProps, DataOrPathProps, TextBa
 	rotate?: number
 	/**
 	 * Whether to enable right-to-left mode
+	 * - aligns to the right unless `align` is set
+	 * - mixed text (ex: Hebrew and English) is split into runs by direction, so digits and punctuation stay in place
+	 * - `lang` sets the language of the RTL text (default: `he-IL` or `ar-SA`, by script)
 	 * @default false
 	 */
 	rtlMode?: boolean

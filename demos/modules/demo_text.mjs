@@ -18,6 +18,7 @@ export function genSlides_Text(pptx) {
 	genSlide04(pptx);
 	genSlide05(pptx);
 	genSlide06(pptx);
+	genSlide07(pptx);
 }
 
 /**
@@ -483,4 +484,46 @@ function genSlide06(pptx) {
 
 	// NEGATIVE TEST:
 	//slide.addText("NEGTEST / NEGTEST", { x:0.5, y:0.5, w:'40%', h:0.38, color:pptx.colors.NEGTEST01, fill:{color:pptx.colors.NEGTEST02} });
+}
+
+/**
+ * SLIDE 7: Right-to-Left text (Hebrew/Arabic mixed with English and numbers)
+ * @param {PptxGenJS} pptx
+ */
+function genSlide07(pptx) {
+	let slide = pptx.addSlide({ sectionTitle: "Text" });
+	slide.addNotes("API Docs: https://gitbrent.github.io/PptxGenJS/docs/api-text.html");
+	slide.addTable([[{ text: "Text Examples: Right-to-Left", options: BASE_TEXT_OPTS_L }, BASE_TEXT_OPTS_R]], BASE_TABLE_OPTS);
+
+	const RTL_OPTS = { fontFace: "Arial", fontSize: 18, rtlMode: true };
+
+	// 1: Mixed text in a single string: words, numbers and symbols stay in place
+	slide.addText("עברנו ל-Docker ול-C++ בעלות של $1,200.", { ...RTL_OPTS, x: 0.5, y: 0.8, w: 12.3, h: 0.5 });
+	slide.addText("انتقلنا إلى Docker و C++ بتكلفة $1,200.", { ...RTL_OPTS, x: 0.5, y: 1.4, w: 12.3, h: 0.5 });
+
+	// 2: Mixed text in several text objects
+	slide.addText([{ text: "הגרסה החדשה של " }, { text: "Node.js", options: { bold: true } }, { text: " זמינה (v22)." }], { ...RTL_OPTS, x: 0.5, y: 2.0, w: 12.3, h: 0.5 });
+
+	// 3: Bullets
+	slide.addText(
+		[
+			{ text: "מעבר ל-.NET הושלם.", options: { bullet: true } },
+			{ text: "הטמפרטורה ירדה ל: -5 מעלות.", options: { bullet: true } },
+			{ text: "ממשק API (REST)", options: { bullet: true } },
+		],
+		{ ...RTL_OPTS, x: 0.5, y: 2.7, w: 12.3, h: 1.3 }
+	);
+
+	// 4: `align` wins over the right-to-left default
+	slide.addText("טקסט ממורכז עם React 19.", { ...RTL_OPTS, x: 0.5, y: 4.2, w: 12.3, h: 0.5, align: "center" });
+
+	// 5: Table: first column is on the right
+	slide.addTable(
+		[
+			[{ text: "שם" }, { text: "תפקיד" }, { text: "שעות" }],
+			[{ text: "דנה" }, { text: "Frontend (React)" }, { text: "120" }],
+			[{ text: "יוסי, מנהל .NET." }, { text: "DevOps" }, { text: "85.5" }],
+		],
+		{ ...RTL_OPTS, x: 0.5, y: 5.0, w: 12.3, colW: [5.3, 4, 3], border: { pt: 1, color: "CFCFCF" } }
+	);
 }
